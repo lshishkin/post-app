@@ -1,36 +1,135 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 📦 Система оформления доставки посылок
 
-## Getting Started
+Мини-приложение для оформления заявок на доставку посылок с историей заявок.
 
-First, run the development server:
+## 🚀 Стек технологий
 
+- **Next.js 16** (App Router)
+- **TypeScript** - полная типизация
+- **Tailwind CSS** - стилизация без UI-библиотек
+- **Zod** - валидация данных
+- **localStorage** - хранение данных на клиенте
+
+## 📋 Функциональность
+
+### Главная страница (/)
+Трёхшаговая форма оформления доставки с прогресс-баром:
+
+#### Шаг 1 - Отправитель
+- Имя отправителя (обязательное, мин. 2 символа)
+- Телефон (обязательное, валидация формата)
+- Город отправления (обязательное)
+
+#### Шаг 2 - Получатель и посылка
+- Имя получателя (обязательное, мин. 2 символа)
+- Город назначения (обязательное, не может совпадать с городом отправления)
+- Тип груза (Документы / Хрупкое / Обычное)
+- Вес (0.1–30 кг)
+
+#### Шаг 3 - Подтверждение
+- Сводка всех введённых данных
+- Чекбокс согласия с условиями (обязательный)
+- Кнопка отправки
+
+**Особенности:**
+- Степпер для отслеживания прогресса
+- Кнопки "Назад"/"Далее" - данные сохраняются при навигации
+- Полная валидация на каждом шаге
+- Отправка сохраняет заявку в localStorage
+
+### Страница истории заявок (/orders)
+
+**Функции:**
+- 📌 Список всех оформленных заявок
+- 🔍 Поиск по имени получателя и городу назначения
+- 🏷️ Фильтры по типу груза
+- 🗑️ Удаление заявок (с диалогом подтверждения)
+- 📖 Клик на заявку открывает страницу с полными деталями
+
+**Карточка заявки показывает:**
+- Маршрут (откуда → куда)
+- Имя отправителя и получателя
+- Тип груза
+- Дата и время создания
+- Статус доставки
+
+### Страница деталей заявки (/orders/[id])
+Полная информация о заявке:
+- Данные отправителя (имя, телефон, город)
+- Данные получателя (имя, город)
+- Информация о посылке (тип, вес)
+- Информация о доставке (дата создания, статус)
+- Маршрут доставки
+
+## 🔧 Установка и запуск
+
+### Установка зависимостей
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Запуск в режиме разработки
+```bash
+npm run dev
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Приложение откроется на http://localhost:3000
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Сборка для production
+```bash
+npm run build
+npm start
+```
 
-## Learn More
+## 📁 Структура проекта
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/
+├── app/
+│   ├── layout.tsx           # Корневой layout
+│   ├── globals.css          # Глобальные стили
+│   ├── page.tsx             # Главная страница (форма)
+│   └── orders/
+│       ├── page.tsx         # Страница с историей заявок
+│       └── [id]/
+│           └── page.tsx     # Страница деталей заявки
+├── components/
+│   ├── ConfirmDialog.tsx    # Диалог подтверждения
+│   ├── ConfirmationStep.tsx # 3-й шаг формы
+│   ├── OrderCard.tsx        # Карточка заявки
+│   ├── OrderList.tsx        # Список заявок с поиском
+│   ├── RecipientStep.tsx    # 2-й шаг формы
+│   ├── SenderStep.tsx       # 1-й шаг формы
+│   └── Stepper.tsx          # Прогресс-бар
+├── lib/
+│   ├── storage.ts           # Работа с localStorage
+│   ├── utils.ts             # Утилиты
+│   └── validation.ts        # Zod-схемы
+└── types/
+    └── index.ts             # TypeScript типы
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 🎨 Особенности дизайна
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Адаптивный дизайн для мобилы и десктопа
+- Tailwind CSS - только встроенные утилиты
+- Кастомные диалоги без alert/confirm/prompt
+- Плавные переходы
+- Светлая тема
 
-## Deploy on Vercel
+## 🔐 Валидация
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Телефон: проверка формата и длины
+- Имена: минимум 2 символа
+- Города: минимум 2 символа, город назначения != город отправления
+- Вес: от 0.1 до 30 кг
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 💾 Хранение данных
+
+Все заявки хранятся в localStorage браузера.
+
+## 📱 Адаптивность
+
+- Мобильные устройства: компактный layout
+- Планшеты: оптимальное распределение
+- Десктопы: полноценный интерфейс
